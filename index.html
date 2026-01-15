@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="description" content="家庭用消臭剤の使用期限を管理するアプリ">
+
+    <!-- PWA設定 -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icons/favicon.ico">
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+
+    <title>消臭剤管理アプリ</title>
+
+    <!-- スタイルシート -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- ヘッダー -->
+    <header class="app-header">
+        <div class="header-content">
+            <h1 class="app-title">
+                <svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                </svg>
+                消臭剤管理
+            </h1>
+            <button id="notification-toggle" class="icon-button" title="通知設定">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="main-content">
+        <!-- 空の状態メッセージ -->
+        <div id="empty-state" class="empty-state hidden">
+            <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="9" y1="9" x2="15" y2="15"></line>
+                <line x1="15" y1="9" x2="9" y2="15"></line>
+            </svg>
+            <p class="empty-message">部屋がありません</p>
+            <p class="empty-description">「+」ボタンから部屋を追加してください</p>
+        </div>
+
+        <!-- 部屋リスト -->
+        <div id="rooms-container" class="rooms-container">
+            <!-- 部屋カードがここに動的に追加されます -->
+        </div>
+    </main>
+
+    <!-- フローティングアクションボタン -->
+    <button id="add-room-btn" class="fab" title="部屋を追加">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+    </button>
+
+    <!-- モーダル: 部屋追加/編集 -->
+    <div id="room-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="room-modal-title" class="modal-title">新しい部屋</h2>
+                <button class="modal-close" data-modal="room-modal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="room-name-input" class="form-label">部屋名</label>
+                    <input type="text" id="room-name-input" class="form-input" placeholder="例: リビング、寝室、トイレ"
+                        maxlength="50">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-modal="room-modal">キャンセル</button>
+                <button id="save-room-btn" class="btn btn-primary">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- モーダル: アイテム追加/編集 -->
+    <div id="item-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="item-modal-title" class="modal-title">新しいアイテム</h2>
+                <button class="modal-close" data-modal="item-modal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="item-name-input" class="form-label">商品名</label>
+                    <input type="text" id="item-name-input" class="form-input" placeholder="例: ファブリーズ、消臭力"
+                        maxlength="100">
+                </div>
+                <div class="form-group">
+                    <label for="item-expiry-input" class="form-label">使用期限（日数）</label>
+                    <input type="number" id="item-expiry-input" class="form-input" placeholder="例: 30" min="1"
+                        max="3650" value="30">
+                    <p class="form-hint">開始日から何日間使用できるか</p>
+                </div>
+                <div class="form-group">
+                    <label for="item-start-date-input" class="form-label">使用開始日</label>
+                    <input type="date" id="item-start-date-input" class="form-input">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-modal="item-modal">キャンセル</button>
+                <button id="save-item-btn" class="btn btn-primary">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- モーダル: 確認ダイアログ -->
+    <div id="confirm-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2 class="modal-title">確認</h2>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-message" class="confirm-message"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-modal="confirm-modal">キャンセル</button>
+                <button id="confirm-action-btn" class="btn btn-danger">削除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- スクリプト（依存関係順に読み込み） -->
+    <script src="date-calculator.js"></script>
+    <script src="data-manager.js"></script>
+    <script src="notification-manager.js"></script>
+    <script src="app.js"></script>
+
+    <!-- Service Worker登録 -->
+    <script>
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(registration => {
+                        console.log('Service Worker登録成功:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.error('Service Worker登録失敗:', error);
+                    });
+            });
+        } else {
+            console.log('Service Workerはfile://プロトコルでは動作しません');
+        }
+    </script>
+</body>
+
+</html>
