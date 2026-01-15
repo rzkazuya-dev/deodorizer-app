@@ -2,12 +2,12 @@
   "name": "消臭剤管理アプリ",
   "short_name": "消臭剤管理",
   "description": "家庭用消臭剤の使用期限を管理するアプリ",
-  "start_url": "/",
+  "start_url": "/deodorizer-app/",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#6366f1",
   "orientation": "portrait",
-  "scope": "/",
+  "scope": "/deodorizer-app/",
   "icons": [
     {
       "src": "icons/icon-72x72.png",
@@ -64,7 +64,7 @@
       "name": "部屋を追加",
       "short_name": "部屋追加",
       "description": "新しい部屋を追加する",
-      "url": "/?action=add-room",
+      "name": "部屋を追加",
       "icons": [
         {
           "src": "icons/icon-192x192.png",
@@ -74,3 +74,4 @@
     }
   ]
 }
+
